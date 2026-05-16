@@ -340,7 +340,7 @@ namespace WinHome
                 _logger.LogError("\n[-] Items to Remove:");
                 foreach (var item in itemsToRemove)
                 {
-                    _logger.LogError($"  - {item}");
+                    _logger.LogError($"  - {GetFriendlyName(item)}");
                 }
             }
 
@@ -349,7 +349,7 @@ namespace WinHome
                 _logger.LogSuccess("\n[+] Items to Add:");
                 foreach (var item in itemsToAdd)
                 {
-                    _logger.LogSuccess($"  + {item}");
+                    _logger.LogSuccess($"  + {GetFriendlyName(item)}");
                 }
             }
 
@@ -358,9 +358,38 @@ namespace WinHome
                 _logger.LogInfo("\n[=] Unchanged Items:");
                 foreach (var item in unchangedItems)
                 {
-                    _logger.LogInfo($"  = {item}");
+                    _logger.LogInfo($"  = {GetFriendlyName(item)}");
                 }
             }
+        }
+
+        private string GetFriendlyName(string item)
+        {
+            if (item.StartsWith("reg:"))
+            {
+                var regPart = item.Substring(4);
+
+                var parts = regPart.Split('|');
+
+                if (parts.Length == 2)
+                {
+                    return $"Registry Tweak: {parts[1]}";
+                }
+
+                return $"Registry Tweak: {regPart}";
+            }
+
+            var itemParts = item.Split(':', 2);
+
+            if (itemParts.Length == 2)
+            {
+                var manager = itemParts[0];
+                var id = itemParts[1];
+
+                return $"Package: {id} ({manager})";
+            }
+
+            return item;
         }
 
         private async Task<HashSet<string>> BuildStateFromConfig(Configuration config)
